@@ -25,13 +25,23 @@ module ActiveStorage::AfterAnalyzeAttached
       def after_analyze_attached_callbacks
         @after_analyze_attached_callbacks ||= Hash.new { |hash, key| hash[key] = [] }
       end
+
+      def all_after_analyze_attached_callbacks
+        if superclass.respond_to?(:all_after_analyze_attached_callbacks)
+          superclass.all_after_analyze_attached_callbacks.merge(after_analyze_attached_callbacks) do |_key, parent_cbs, child_cbs|
+            parent_cbs + child_cbs
+          end
+        else
+          after_analyze_attached_callbacks
+        end
+      end
     end
 
     def blob_analyzed(blob)
       attachments = ActiveStorage::Attachment.where(blob: blob)
       attachments.each do |attachment|
         attachment_name = attachment.name.to_sym
-        callbacks = self.class.after_analyze_attached_callbacks[attachment_name]
+        callbacks = self.class.all_after_analyze_attached_callbacks[attachment_name]
         callbacks.each { |callback| instance_exec(attachment, blob, &callback) }
       end
     end

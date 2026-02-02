@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.1] - 2025-02-02
+
+### Fixed
+- Callbacks now properly inherit from parent classes (e.g., `Admin < User` will now trigger callbacks registered on `User`)
+
 ## [0.2.0] - 2024-07-08
 
 ### Added

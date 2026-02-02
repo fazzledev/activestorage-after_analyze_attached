@@ -7,6 +7,22 @@ class Activestorage::AfterAnalyzeAttachedTest < ActiveSupport::TestCase
     @user = User.create!
   end
 
+  test "inherited callbacks are triggered for subclasses" do
+    admin = Admin.create!
+
+    perform_enqueued_jobs do
+      admin.avatar.attach(
+        io: File.open(Rails.root.join("../fixtures/files/test.jpg")),
+        filename: "test.jpg",
+        content_type: "image/jpeg"
+      )
+
+      admin.reload
+      assert admin.avatar_analyzed, "Callback should have been triggered for inherited Admin class"
+      assert_not_nil admin.avatar.metadata[:after_analyze_attached_called_at]
+    end
+  end
+
   test "triggers after_analyze_attached callback after analyzing attachment" do
     perform_enqueued_jobs do
       @user.avatar.attach(
